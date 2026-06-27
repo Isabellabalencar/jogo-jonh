@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>The Last Runners</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== TELA INICIAL ===================== -->
+  <section id="screen-start" class="screen screen-active">
+    <div class="jungle-overlay"></div>
+    <div class="start-content">
+
+      <div class="game-logo">
+        <span class="logo-eyebrow">UMA RELÍQUIA. CINCO LABIRINTOS. NENHUMA SEGUNDA CHANCE.</span>
+        <h1 class="game-title">THE LAST <span class="title-accent">RUNNERS</span></h1>
+        <p class="game-subtitle">O Macaco de Jade espera no coração da caverna</p>
+      </div>
+
+      <div class="start-panels">
+
+        <!-- Modo de jogo -->
+        <div class="panel mode-panel">
+          <h2 class="panel-heading"><span class="heading-mark">01</span> Escolha seu modo</h2>
+          <div class="mode-options">
+            <button class="mode-btn mode-btn-active" data-mode="single">
+              <span class="mode-icon">🧍</span>
+              <span class="mode-name">Singleplayer</span>
+              <span class="mode-desc">Explore sozinho, na sua velocidade</span>
+            </button>
+            <button class="mode-btn" data-mode="multi">
+              <span class="mode-icon">🧑‍🤝‍🧑</span>
+              <span class="mode-name">Multiplayer</span>
+              <span class="mode-desc">Até 3 exploradores no mesmo labirinto</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Seleção de jogadores -->
+        <div class="panel players-panel">
+          <h2 class="panel-heading"><span class="heading-mark">02</span> Exploradores na partida</h2>
+          <div class="player-slots" id="player-slots">
+
+            <div class="player-slot slot-active" data-slot="0" data-character="miguel">
+              <div class="slot-sprite sprite-miguel"></div>
+              <span class="slot-name">Miguel</span>
+              <span class="slot-tag">Jogador 1 · WASD</span>
+              <span class="slot-status">Pronto</span>
+            </div>
+
+            <div class="player-slot" data-slot="1" data-character="levi">
+              <div class="slot-sprite sprite-levi"></div>
+              <span class="slot-name">Levi</span>
+              <span class="slot-tag">Jogador 2 · Setas</span>
+              <span class="slot-status">Toque para entrar</span>
+            </div>
+
+            <div class="player-slot" data-slot="2" data-character="livia">
+              <div class="slot-sprite sprite-livia"></div>
+              <span class="slot-name">Lívia</span>
+              <span class="slot-tag">Jogador 3 · IJKL</span>
+              <span class="slot-status">Toque para entrar</span>
+            </div>
+
+          </div>
+          <p class="players-hint" id="players-hint">Modo solo: você joga como Miguel.</p>
+        </div>
+
+      </div>
+
+      <!-- Como jogar -->
+      <div class="panel howto-panel">
+        <h2 class="panel-heading"><span class="heading-mark">03</span> Como jogar</h2>
+        <ul class="howto-grid">
+          <li><span class="howto-icon">⌨️</span> Use as setas ou W A S D para mover o personagem</li>
+          <li><span class="howto-icon">🔑</span> Colete chaves dos baús para abrir as portas trancadas</li>
+          <li><span class="howto-icon">🧱</span> Use a chave de baú em paredes com fissuras douradas para abrir um atalho</li>
+          <li><span class="howto-icon">🐯</span> Evite os tigres que patrulham o labirinto</li>
+          <li><span class="howto-icon">🕷️</span> Cuidado: 1 em cada 5 baús esconde uma aranha</li>
+          <li><span class="howto-icon">🪙</span> Pegue moedas pelo caminho para aumentar sua pontuação</li>
+          <li><span class="howto-icon">🗝️</span> Encontre a chave dourada e alcance a porta final</li>
+          <li><span class="howto-icon">⏳</span> Complete cada fase antes que o tempo se esgote</li>
+          <li><span class="howto-icon">🏆</span> Vença as 5 fases para escapar com o tesouro</li>
+        </ul>
+      </div>
+
+      <button id="btn-start-game" class="btn-primary btn-start">
+        Entrar na caverna <span class="btn-arrow">→</span>
+      </button>
+
+    </div>
+  </section>
+
+  <!-- ===================== TELA DO JOGO ===================== -->
+  <section id="screen-game" class="screen">
+
+    <!-- HUD superior -->
+    <div class="hud">
+      <div class="hud-group hud-stage">
+        <span class="hud-label">Fase</span>
+        <span class="hud-value" id="hud-stage">1 / 5</span>
+      </div>
+
+      <div class="hud-players" id="hud-players"><!-- preenchido via JS --></div>
+
+      <div class="hud-group hud-time">
+        <span class="hud-label">Tempo</span>
+        <span class="hud-value" id="hud-time">02:00</span>
+      </div>
+
+      <div class="hud-group hud-score">
+        <span class="hud-label">Pontos</span>
+        <span class="hud-value" id="hud-score">0</span>
+      </div>
+
+      <button id="btn-pause" class="btn-pause" title="Pausar">⏸</button>
+    </div>
+
+    <!-- Mensagem de fase / aviso -->
+    <div id="stage-banner" class="stage-banner"></div>
+
+    <!-- Área do jogo -->
+    <div class="game-wrap">
+      <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- Controles em tela (mobile) -->
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-dpad" data-player="0">
+        <button class="touch-btn touch-up" data-dir="up">▲</button>
+        <button class="touch-btn touch-left" data-dir="left">◀</button>
+        <button class="touch-btn touch-down" data-dir="down">▼</button>
+        <button class="touch-btn touch-right" data-dir="right">▶</button>
+      </div>
+    </div>
+
+    <!-- Overlay de pausa -->
+    <div id="pause-overlay" class="pause-overlay hidden">
+      <div class="pause-box">
+        <h2>Jogo pausado</h2>
+        <button id="btn-resume" class="btn-primary">Continuar</button>
+        <button id="btn-quit" class="btn-secondary">Sair para o menu</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ===================== TELA DE VITÓRIA ===================== -->
+  <section id="screen-victory" class="screen">
+    <div class="result-overlay victory-overlay">
+      <div class="result-box">
+        <span class="result-icon">🐒</span>
+        <h2 class="result-title">Vocês escaparam com o Macaco de Jade!</h2>
+        <p class="result-sub">As cinco fases do labirinto ficaram para trás.</p>
+
+        <div class="result-stats">
+          <div class="result-stat">
+            <span class="result-stat-label">Pontuação final</span>
+            <span class="result-stat-value" id="victory-score">0</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-stat-label">Tempo restante na última fase</span>
+            <span class="result-stat-value" id="victory-time">00:00</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-restart-victory" class="btn-primary">Jogar novamente</button>
+          <button id="btn-menu-victory" class="btn-secondary">Voltar ao menu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TELA DE DERROTA ===================== -->
+  <section id="screen-defeat" class="screen">
+    <div class="result-overlay defeat-overlay">
+      <div class="result-box">
+        <span class="result-icon">💀</span>
+        <h2 class="result-title" id="defeat-title">A caverna venceu desta vez</h2>
+        <p class="result-sub" id="defeat-reason">Vocês perderam todas as vidas.</p>
+
+        <div class="result-stats">
+          <div class="result-stat">
+            <span class="result-stat-label">Fase alcançada</span>
+            <span class="result-stat-value" id="defeat-stage">1 / 5</span>
+          </div>
+          <div class="result-stat">
+            <span class="result-stat-label">Pontuação final</span>
+            <span class="result-stat-value" id="defeat-score">0</span>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btn-restart-defeat" class="btn-primary">Tentar de novo</button>
+          <button id="btn-menu-defeat" class="btn-secondary">Voltar ao menu</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>
